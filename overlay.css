@@ -1,0 +1,163 @@
+/* 縦配信(1080×1920)向け。1vmin = 10.8px
+   スマホで見ると左右が少し切れるので、中身は真ん中の80%に収める */
+:root {
+  --s: 1;
+  --u: calc(1vmin * var(--s));
+  --top: 15.5vh;            /* 上のかたまりの位置（TikTokの上の表示の下） */
+  --cy: 63vh;               /* チャレンジの真ん中の位置 */
+  --a: #00ace5;
+  --b: #b40101;
+  --gold: #ffd23f;
+  --panel: rgba(14, 15, 22, 0.82);
+}
+html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+body {
+  width: 100vw; height: 100vh;
+  font-family: "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif;
+  font-weight: 800; color: #fff;
+  text-shadow: 0 0.2vmin 0.5vmin rgba(0, 0, 0, .6);
+}
+#stage { position: relative; width: 100%; height: 100%; }
+.hidden { display: none !important; }
+#offline { position: absolute; left: 50%; bottom: calc(var(--u) * 3); transform: translateX(-50%); z-index: 9;
+  background: rgba(120, 10, 20, .9); color: #fff; font-size: calc(var(--u) * 2); padding: calc(var(--u) * .8) calc(var(--u) * 2);
+  border-radius: calc(var(--u) * 1); white-space: nowrap; }
+/* つながっていない間は、空っぽの表示を出さない */
+body.offline #col { visibility: hidden; }
+
+/* 2人の色。--c を使うと、その人の色になる */
+.a { --c: var(--a); }
+.b { --c: var(--b); }
+.both { --c: #7a4bd0; }
+
+#col {
+  position: absolute; top: var(--top); left: 50%; transform: translateX(-50%);
+  width: calc(var(--u) * var(--w, 78));
+  display: flex; flex-direction: column; gap: calc(var(--u) * .9);
+}
+.pair { display: flex; gap: calc(var(--u) * 1); }
+.pair > * { flex: 1 1 0; min-width: 0; box-sizing: border-box; }
+/* 左右の入れ替え */
+body.swap .pair, body.swap #meter { flex-direction: row-reverse; }
+
+/* ---- ギフト一覧 ---- */
+.gifts { display: flex; background: var(--panel); border: calc(var(--u) * .4) solid var(--c); border-radius: calc(var(--u) * 1.2); overflow: hidden; }
+.cell { flex: 1 1 0; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center;
+  padding: calc(var(--u) * .7) 0 calc(var(--u) * .6); border-left: calc(var(--u) * .15) solid rgba(255, 255, 255, .25); }
+.cell:first-child { border-left: 0; }
+/* --k：マスが多いときに自動で小さくする倍率（4マスまでは 1） */
+.cell .ic { height: calc(var(--u) * 6 * var(--k, 1)); width: calc(var(--u) * 6 * var(--k, 1)); object-fit: contain; filter: drop-shadow(0 0 calc(var(--u) * .3) rgba(0,0,0,.5)); }
+.cell .emo { height: calc(var(--u) * 6 * var(--k, 1)); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; font-size: calc(var(--u) * 3.3 * var(--k, 1)); }
+.cell .emo .n { font-size: calc(var(--u) * 1.6 * var(--k, 1)); margin-top: calc(var(--u) * .5); white-space: nowrap; }
+.cell .cl { margin-top: calc(var(--u) * .4); font-size: calc(var(--u) * 2.2 * var(--k, 1)); line-height: 1.2; white-space: nowrap; }
+.cell .cl.c { color: #ffe58a; font-size: calc(var(--u) * 1.5 * var(--k, 1)); line-height: 1.76; }
+.cell .prog { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * .6); background: rgba(255,255,255,.18); }
+.cell .prog i { display: block; height: 100%; width: 0; background: #fff; transition: width .4s; }
+.hit { animation: hit .8s; }
+@keyframes hit { 30% { filter: brightness(1.9); transform: scale(1.05); } }
+
+/* ---- いいね ---- */
+#likes { position: relative; height: calc(var(--u) * 3.2); border-radius: 99px; background: var(--panel); overflow: hidden; border: calc(var(--u) * .25) solid rgba(255, 111, 160, .9); box-sizing: border-box; }
+#likes i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #d63a78, #ff6fa0); transition: width .4s; }
+#likes span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: calc(var(--u) * 1.8); white-space: nowrap; }
+
+/* ---- ポイントとメーター ---- */
+.plate { position: relative; display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * .6);
+  background: linear-gradient(180deg, rgba(255,255,255,.15), transparent 45%, rgba(0,0,0,.25)) var(--c);
+  border: calc(var(--u) * .4) solid rgba(255, 255, 255, .9); border-radius: calc(var(--u) * 1.4); padding: calc(var(--u) * .5) calc(var(--u) * 1.4); }
+/* 数字は、どちらの人も真ん中（対決の境目）寄りに出す */
+.plate.b { flex-direction: row-reverse; }
+body.swap .plate.a { flex-direction: row-reverse; }
+body.swap .plate.b { flex-direction: row; }
+.plate .nm { font-size: calc(var(--u) * 2.5); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plate .pt { white-space: nowrap; line-height: 1.1; }
+.plate .pt b { font-size: calc(var(--u) * 6); font-variant-numeric: tabular-nums; display: inline-block; }
+.plate .pt.long b { font-size: calc(var(--u) * 4.4); }
+.plate .pt small { font-size: calc(var(--u) * 1.8); margin-left: calc(var(--u) * .3); }
+.plate.up .pt b { animation: ptup .9s; }
+.plate.down .pt b { animation: ptdown .8s; }
+@keyframes ptup { 0% { transform: scale(1.35); } 40% { color: #fff3b0; } }
+@keyframes ptdown { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(calc(var(--u) * -.8)); } 40%, 80% { transform: translateX(calc(var(--u) * .8)); } }
+#meter { display: flex; height: calc(var(--u) * 2.6); margin-top: calc(var(--u) * .7); border: calc(var(--u) * .35) solid #fff; border-radius: 99px; overflow: hidden; background: #222; }
+#meter i { display: block; background: linear-gradient(180deg, rgba(255,255,255,.35), transparent 60%) var(--c); }
+#meter i.a { width: 50%; transition: width .7s cubic-bezier(.3, 1.3, .5, 1); }
+#meter i.b { flex: 1; box-shadow: 0 0 0 calc(var(--u) * .25) #fff; }
+
+/* ---- ポイントが動いたときの表示（ギフトの流れ・バナー）。チャレンジと同じ高さに出す ---- */
+#info { position: absolute; left: 50%; top: var(--cy); transform: translate(-50%, -50%); width: calc(var(--u) * 74); z-index: 4; }
+/* チャレンジが回っている間は、そのすぐ上に小さく出す（--half はチャレンジの高さの半分。overlay.js で設定） */
+body.spinning #info { top: calc(var(--cy) - var(--half, 0px) - var(--u) * 1.5); transform: translate(-50%, -100%) scale(.8); transform-origin: 50% 100%; }
+#feed { display: flex; flex-direction: column; gap: calc(var(--u) * .6); align-items: center; }
+body.bannering #feed { display: none; } /* バナーと重なるので、その間は隠す */
+.toast { display: flex; align-items: center; gap: calc(var(--u) * .7); background: var(--panel); border-radius: calc(var(--u) * 1.4); box-sizing: border-box;
+  padding: calc(var(--u) * .4) calc(var(--u) * 1.2) calc(var(--u) * .4) calc(var(--u) * .6); font-size: calc(var(--u) * 2.6);
+  border-left: calc(var(--u) * 1) solid var(--c, #ff6fa0); animation: slidein .45s cubic-bezier(.2, 1.3, .4, 1); white-space: nowrap; max-width: 100%; }
+.toast img { height: calc(var(--u) * 3.6); width: calc(var(--u) * 3.6); object-fit: contain; }
+.toast .nm { color: var(--gold); max-width: calc(var(--u) * 20); overflow: hidden; text-overflow: ellipsis; }
+.toast .eff { background: var(--c, #d63a78); border-radius: calc(var(--u) * .8); padding: calc(var(--u) * .1) calc(var(--u) * .8); }
+.toast.out { animation: fadeout .5s forwards; }
+@keyframes slidein { from { transform: translateX(60%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fadeout { to { transform: translateX(40%); opacity: 0; } }
+
+/* ---- チャレンジ（ルーレット）。--h が1マスの高さ ---- */
+#challenge { --h: calc(var(--u) * 14); position: absolute; left: 50%; top: var(--cy); transform: translate(-50%, -50%); z-index: 5;
+  display: flex; flex-direction: column; align-items: center; animation: chin .35s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes chin { from { transform: translate(-50%, -50%) scale(.5); opacity: 0; } }
+#challenge.out { animation: chout .3s forwards; }
+@keyframes chout { to { transform: translate(-50%, -50%) scale(.9); opacity: 0; } }
+#challenge .dhead { display: flex; align-items: center; gap: calc(var(--u) * 1); font-size: calc(var(--u) * 2.6); background: rgba(10, 12, 20, .9);
+  border: calc(var(--u) * .35) solid var(--gold); border-radius: 99px; padding: calc(var(--u) * .5) calc(var(--u) * 2); white-space: nowrap; }
+#challenge .dhead img { height: calc(var(--u) * 5); width: calc(var(--u) * 5); object-fit: contain; }
+#challenge .dhead b { color: var(--gold); overflow: hidden; text-overflow: ellipsis; max-width: calc(var(--u) * 24); }
+#challenge .dhead em { font-style: normal; font-size: .75em; background: #555; border-radius: 99px; padding: calc(var(--u) * .1) calc(var(--u) * 1); }
+#challenge .machine { display: flex; align-items: center; gap: calc(var(--u) * 1.4); margin: calc(var(--u) * 1) 0; background: #2c2c2a; border: calc(var(--u) * .6) solid #888780;
+  border-radius: calc(var(--u) * 2.6); padding: calc(var(--u) * 1.5); box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 4) rgba(0,0,0,.5); }
+#challenge .win { width: var(--h); height: var(--h); overflow: hidden; border-radius: calc(var(--u) * 1.6); border: calc(var(--u) * .5) solid #F1EFE8; background: #444441; flex: none; }
+#challenge .win.wide { width: calc(var(--h) * 2); }
+#challenge .sym { height: var(--h); display: flex; align-items: center; justify-content: center; background: var(--c, #444441);
+  font-size: calc(var(--h) * .56); line-height: 1; white-space: nowrap; }
+#challenge .wide .sym { font-size: calc(var(--h) * .42); }
+#challenge .sym.both { background: linear-gradient(100deg, var(--a) 46%, var(--b) 54%); }
+#challenge .sym.p { background: #1c9a55; }
+#challenge .sym.p.big { background: linear-gradient(180deg, #ffd85c, #e09400); }
+#challenge .sym.m { background: #6b4aa8; }
+#challenge .sym.m.big { background: #35205e; }
+#challenge .sym.z { background: #6d6d68; }
+/* 10連 */
+#challenge .multi { --h: calc(var(--u) * 8.4); display: grid; grid-template-columns: repeat(5, auto); gap: calc(var(--u) * .8); }
+#challenge .multi .win { border-width: calc(var(--u) * .35); }
+#challenge .win.hit { animation: winflash .4s 3 alternate; border-color: var(--gold); }
+@keyframes winflash { to { box-shadow: 0 0 calc(var(--u) * 3) #fff; } }
+#challenge .dres { height: calc(var(--u) * 8); line-height: calc(var(--u) * 7.4); font-size: calc(var(--u) * 5); white-space: nowrap; }
+#challenge .dres span { display: inline-block; background: var(--c); border: calc(var(--u) * .35) solid #fff; border-radius: calc(var(--u) * 1.6); padding: 0 calc(var(--u) * 2); animation: pop .5s cubic-bezier(.2, 1.6, .4, 1); }
+#challenge .dres span.both { background: linear-gradient(100deg, var(--a) 40%, var(--b) 60%); }
+@keyframes pop { 0% { transform: scale(1.7); } }
+
+/* ---- 大きな演出（上のかたまりのすぐ下に出す） ---- */
+#banner { box-sizing: border-box;
+  text-align: center; background: rgba(10, 12, 20, .92); border-radius: calc(var(--u) * 2.4); padding: calc(var(--u) * 1.2) calc(var(--u) * 2);
+  border: calc(var(--u) * .6) solid var(--c, var(--gold)); box-shadow: 0 0 calc(var(--u) * 4) var(--c, var(--gold)); animation: bannerin .5s cubic-bezier(.2, 1.4, .4, 1); }
+#banner img { height: calc(var(--u) * 10); width: calc(var(--u) * 10); object-fit: contain; display: block; margin: 0 auto; }
+#banner .b1 { font-size: calc(var(--u) * 5.2); line-height: 1.2; }
+#banner .b2 { font-size: calc(var(--u) * 2.6); margin-top: calc(var(--u) * .4); }
+#banner.out { animation: bannerout .4s forwards; }
+@keyframes bannerin { from { transform: scale(.3); opacity: 0; } }
+@keyframes bannerout { to { transform: scale(.85); opacity: 0; } }
+
+/* ---- 結果発表 ---- */
+#final { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 6; text-align: center;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.8), rgba(0,0,0,.45) 70%, transparent); animation: fadein .8s; }
+#final .f0 { font-size: calc(var(--u) * 4); color: var(--gold); letter-spacing: .1em; }
+#final .f1 { font-size: calc(var(--u) * 11); line-height: 1.2; margin: calc(var(--u) * 2) 0; padding: calc(var(--u) * .6) calc(var(--u) * 5); max-width: calc(var(--u) * 80); box-sizing: border-box;
+  background: var(--c, #555); border: calc(var(--u) * .7) solid #fff; border-radius: calc(var(--u) * 3); animation: glow 1.2s ease-in-out infinite alternate; }
+#final .f1 small { display: block; font-size: .5em; }
+#final .f2 { display: flex; align-items: center; gap: calc(var(--u) * 2); font-size: calc(var(--u) * 3); }
+#final .f2 div { background: var(--c); border-radius: calc(var(--u) * 1.6); padding: calc(var(--u) * 1) calc(var(--u) * 2.4); min-width: calc(var(--u) * 20); }
+#final .f2 b { display: block; font-size: calc(var(--u) * 7); line-height: 1.1; }
+#final .f3 { font-size: calc(var(--u) * 3); margin-top: calc(var(--u) * 3); }
+body.swap #final .f2 { flex-direction: row-reverse; }
+@keyframes glow { from { box-shadow: 0 0 calc(var(--u) * 1) var(--gold); } to { box-shadow: 0 0 calc(var(--u) * 6) var(--gold); transform: scale(1.03); } }
+@keyframes fadein { from { opacity: 0; } }
+
+.confetti { position: absolute; top: -5vh; width: calc(var(--u) * 1.2); height: calc(var(--u) * 2); animation: fall linear forwards; z-index: 7; }
+@keyframes fall { to { transform: translateY(115vh) rotate(720deg); } }
