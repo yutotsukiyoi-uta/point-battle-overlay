@@ -199,16 +199,16 @@ function milestone(ev) {
     addToast('', `<span>❤ ${ev.amount}いいね達成！</span><span class="eff">チャレンジ${ev.steps > 1 ? ' ×' + ev.steps : ''}</span>`);
   } else {
     bump($(`cell-${ev.player}`), 'hit');
-    addToast(ev.player, `<span>${esc(ev.emoji)} ${ev.amount}コメント達成！</span><span class="eff">${fmt(cfg.comments.points * ev.steps)}pt</span>`);
+    addToast(ev.player, `<span>${esc(ev.emoji)} ${ev.amount}コメント達成！</span><span class="eff">${fmt(cfg.comments.points * ev.steps)}pt</span>`, 'cmtFeed');
   }
 }
 
-function addToast(cls, html) {
+function addToast(cls, html, box = 'feed') {
   if (hide.includes('feed')) return;
   const div = document.createElement('div');
   div.className = `toast ${cls}`;
   div.innerHTML = html;
-  const feed = $('feed');
+  const feed = $(box);
   feed.prepend(div);
   while (feed.children.length > 3) feed.lastChild.remove();
   setTimeout(() => { div.classList.add('out'); setTimeout(() => div.remove(), 500); }, 4500);
@@ -232,6 +232,7 @@ function makeWin(list, index, wide) {
   let landed = false;
   el.spin = (ms) => {
     if (landed) return;
+    strip.getBoundingClientRect(); // 差し込んだ直後でも、必ず先頭の目から回り始めるように
     strip.style.transition = `transform ${ms}ms cubic-bezier(.15, .7, .2, 1)`;
     strip.style.transform = goal;
     setTimeout(el.land, ms);
