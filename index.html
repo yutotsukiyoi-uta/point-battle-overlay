@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ポイント対決歌枠 オーバーレイ</title>
+<link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+<div id="stage">
+  <!-- 上のかたまり（TikTokの上の表示のすぐ下・頭の上） -->
+  <div id="col">
+    <!-- だれのギフトが何ポイントか（左右に1つずつ） -->
+    <div id="bar" class="pair">
+      <div class="gifts a" id="giftsA"></div>
+      <div class="gifts b" id="giftsB"></div>
+    </div>
+
+    <!-- いいね → チャレンジ1 -->
+    <div id="likes" class="hidden"><i id="likesBar"></i><span id="likesText"></span></div>
+
+    <!-- ポイントとメーター -->
+    <div id="score">
+      <div class="pair">
+        <div class="plate a" id="plateA"><div class="nm"></div><div class="pt"><b>0</b><small>pt</small></div></div>
+        <div class="plate b" id="plateB"><div class="nm"></div><div class="pt"><b>0</b><small>pt</small></div></div>
+      </div>
+      <div id="meter"><i class="a" id="meterA"></i><i class="b"></i></div>
+    </div>
+  </div>
+
+  <!-- チャレンジ（ルーレット） -->
+  <div id="challenge" class="hidden"></div>
+
+  <!-- ポイントが動いたときの表示（チャレンジと同じ高さ） -->
+  <div id="info">
+    <div id="feed"></div>
+    <div id="banner" class="hidden"></div>
+  </div>
+  <div id="final" class="hidden"></div>
+
+  <!-- アプリにつながっていないときだけ出る -->
+  <div id="offline" class="hidden">⚠ ポイント対決歌枠のアプリにつながっていません（起動.bat を起動してください）</div>
+</div>
+<script src="overlay.js"></script>
+</body>
+</html>
