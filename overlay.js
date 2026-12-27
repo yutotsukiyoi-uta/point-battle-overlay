@@ -1,7 +1,7 @@
 // 配信オーバーレイ（縦配信向け）
 //   位置は管理画面の「設定」で変えられる。URLの後ろに付けると、そちらが優先:
 //     ?top=15.5          上のかたまりの位置（画面の高さの%）
-//     ?challenge=63      チャレンジと、ポイントが動いたときの表示の位置（画面の高さの%）
+//     ?challenge=63      チャレンジの位置（画面の高さの%）
 //     ?width=78          横幅（画面の幅の%）。小さくすると真ん中に寄る
 //     ?scale=0.9         全体の大きさ
 //     ?hide=feed,banner  隠す部品（bar / likes / score / feed / challenge / banner / final）
@@ -172,43 +172,40 @@ function onEvent(ev) {
 function clearStage() {
   queue.length = 0;
   $('banner').classList.add('hidden');
-  document.body.classList.remove('bannering');
   hideChallenge();
 }
 
-// ポイントが動いた瞬間：頭の上の数字を揺らす（増減の量は、下のギフトの流れ・バナー・チャレンジの結果に出る）
+// ポイントが動いた瞬間：頭の上の数字を揺らす（増減の量は、メーターの下のラベル・バナーや、チャレンジの結果に出る）
 function pointsMoved(ev) {
   for (const p of SIDES) if (ev.moved[p]) bump($(PLATE[p]), ev.moved[p] > 0 ? 'up' : 'down');
 }
 
 function gift(ev) {
-  const isP = ev.effect === 'points';
+  if (ev.effect !== 'points') return; // チャレンジのギフトは、ルーレットの見出しに名前が出るのでラベルは出さない
   const total = ev.value * ev.count;
-  const cls = ev.effect === 'challenge1' ? 'both' : ev.player;
-  addToast(cls, `${giftImg(ev.image)}<span class="nm">${esc(ev.nickname)}</span><span>${ev.count > 1 ? '×' + ev.count : ''}</span><span class="eff">${isP ? fmt(total) + 'pt' : 'チャレンジ'}</span>`);
-  // 100ポイント以上は大きく出す
-  if (isP && Math.abs(total) >= 100) {
+  // 100ポイント以上は大きく出す（同じ場所に並ぶので、ラベルは出さない）
+  if (Math.abs(total) >= 100) {
     showBanner(ev.player, `${giftImg(ev.image)}<div class="b1">${esc(cfg.players[ev.player].name)} ${fmt(total)}pt！</div><div class="b2">${esc(ev.nickname)} さんの${esc(ev.label)}${ev.count > 1 ? ' ×' + ev.count : ''}</div>`, 3000);
     confetti(50, [cfg.players[ev.player].color, '#fff', '#ffd23f']);
+    return;
   }
+  addToast(ev.player, `${giftImg(ev.image)}<span class="nm">${esc(ev.nickname)}</span><span>${ev.count > 1 ? '×' + ev.count : ''}</span><span class="eff">${fmt(total)}pt</span>`);
 }
 
 function milestone(ev) {
   if (ev.kind === 'likes') {
-    bump($('likes'), 'hit');
-    addToast('', `<span>❤ ${ev.amount}いいね達成！</span><span class="eff">チャレンジ${ev.steps > 1 ? ' ×' + ev.steps : ''}</span>`);
+    bump($('likes'), 'hit'); // 達成したことはチャレンジの見出しに出るので、ラベルは出さない
   } else {
     bump($(`cell-${ev.player}`), 'hit');
-    addToast(ev.player, `<span>${esc(ev.emoji)} ${ev.amount}コメント達成！</span><span class="eff">${fmt(cfg.comments.points * ev.steps)}pt</span>`, 'cmtFeed');
+    addToast(ev.player, `<span>${esc(ev.emoji)} ${ev.amount}コメント達成！</span><span class="eff">${fmt(cfg.comments.points * ev.steps)}pt</span>`);
   }
 }
 
-function addToast(cls, html, box = 'feed') {
-  if (hide.includes('feed')) return;
+function addToast(cls, html) {
   const div = document.createElement('div');
   div.className = `toast ${cls}`;
   div.innerHTML = html;
-  const feed = $(box);
+  const feed = $('feed');
   feed.prepend(div);
   while (feed.children.length > 3) feed.lastChild.remove();
   setTimeout(() => { div.classList.add('out'); setTimeout(() => div.remove(), 500); }, 4500);
@@ -253,7 +250,6 @@ function hideChallenge() {
   spinTimers.forEach(clearTimeout);
   spinTimers = [];
   $('challenge').classList.add('hidden');
-  document.body.classList.remove('spinning');
 }
 
 function playChallenge(ev) {
@@ -301,10 +297,6 @@ function playChallenge(ev) {
     requestAnimationFrame(() => wins.forEach((w, i) => w.spin(T.stop * (wins.length > 1 ? 0.45 + (0.55 * i) / (wins.length - 1) : 1))));
   }
 
-  // 変動の表示を、チャレンジのすぐ上によける
-  root.setProperty('--half', el.offsetHeight / 2 + 'px');
-  document.body.classList.add('spinning');
-
   // 結果（アプリ側も同じ瞬間にポイントを動かす）
   later(() => {
     wins.forEach((w) => w.land());
@@ -329,7 +321,6 @@ function showBanner(cls, html, ms) {
 function nextBanner() {
   const item = queue.shift();
   const el = $('banner');
-  document.body.classList.toggle('bannering', !!item);
   if (!item) { showing = false; el.classList.add('hidden'); return; }
   showing = true;
   el.className = item.cls;
