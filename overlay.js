@@ -52,10 +52,18 @@ function showOffline(on) {
   }, 3000);
 }
 
+// この画面の解像度をアプリに知らせる（管理画面に出して、配信ソフトの設定が効いているか確かめられるように）
+let socket = null;
+function sendSize() {
+  if (socket?.readyState === 1) socket.send(JSON.stringify({ type: 'size', w: innerWidth, h: innerHeight }));
+}
+addEventListener('resize', sendSize);
+
 function connect() {
   let ws;
   try { ws = new WebSocket(WS_URL); } catch { showOffline(true); setTimeout(connect, 3000); return; }
-  ws.onopen = () => showOffline(false);
+  socket = ws;
+  ws.onopen = () => { showOffline(false); sendSize(); };
   ws.onclose = () => { showOffline(true); setTimeout(connect, 1500); };
   ws.onmessage = (m) => {
     const msg = JSON.parse(m.data);
@@ -76,8 +84,8 @@ function applyConfig() {
     root.setProperty(`--${p}`, cfg.players[p].color);
     $(PLATE[p]).querySelector('.nm').textContent = cfg.players[p].name;
   }
-  root.setProperty('--top', (params.get('top') || cfg.layout.top) + 'vh');
-  root.setProperty('--cy', (params.get('challenge') || cfg.layout.challenge) + 'vh');
+  root.setProperty('--top', `calc(var(--vh) * ${params.get('top') || cfg.layout.top})`);
+  root.setProperty('--cy', `calc(var(--vh) * ${params.get('challenge') || cfg.layout.challenge})`);
   document.body.classList.toggle('swap', cfg.layout.swap);
 
   for (const p of SIDES) {
@@ -353,7 +361,7 @@ function confetti(n, colors) {
   for (let i = 0; i < n; i++) {
     const c = document.createElement('div');
     c.className = 'confetti';
-    c.style.left = Math.random() * 100 + 'vw';
+    c.style.left = Math.random() * 100 + '%';
     c.style.background = colors[i % colors.length];
     c.style.animationDuration = 2.5 + Math.random() * 2.5 + 's';
     c.style.animationDelay = Math.random() * 0.8 + 's';
